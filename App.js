@@ -50,7 +50,14 @@ async function validarLogin(usuario,senha, {navigation}){
   try {
       let nomeUsu = await buscarEspecifico(usuario,senha)
       if (nomeUsu && nomeUsu.length > 0 && nomeUsu[0].nome.trim() === usuario.trim()){
-         navigation.navigate("Dashboard")
+         navigation.navigate("Dashboard", {
+           nome: nomeUsu[0].nome,
+           senha: nomeUsu[0].senha,
+           idade: nomeUsu[0].idade,
+           contato: nomeUsu[0].contato,
+           saldo: nomeUsu[0].saldo,
+           identificador: nomeUsu[0].identificador
+         })
      } else {
          alert("Usuário não encontrado")
       }
@@ -76,8 +83,7 @@ function TelaCadastroUsu({navigation}){
 
     <View style={estiloCadastro.inputContainer}>
       <Ionicons name="person-outline" size={22} color="#2D9CDB" />
-      <TextInput
-        placeholder="Nome para login"
+      <TextInput placeholder="Nome para login"
         style={estiloCadastro.input}
         onChangeText={(texto) => { dadosUsuario.nome = texto }}
       />
@@ -153,7 +159,7 @@ export default function App() {
       <Stack.Navigator>
         <Stack.Screen name="Principal" component={TelaLogin} options={{ title: 'Login' }} ></Stack.Screen>
         <Stack.Screen name="Cadastro" component={TelaCadastroUsu} options={{ title: 'Cadastramento' }} ></Stack.Screen>
-        <Stack.Screen name="Dashboard" component={Dashboard}></Stack.Screen>
+        <Stack.Screen name="Dashboard" component={Dashboard} options={{ headerShown: false }}></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
