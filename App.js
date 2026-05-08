@@ -1,70 +1,155 @@
-import { StyleSheet, Text, View, TextInput, Button } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, TouchableOpacity, ScrollView } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import Dashboard from './Dashboard'
+import salvarUsuario from './Controle/salvarUsuario'
+import buscarEspecifico from './Controle/ProcurarUsuNome'
 
 
 const Stack = createStackNavigator();
 //Tela login exibe a entrada para o usuário e acesso a tela de cadastro
 function TelaLogin({navigation}){
+  const [nome, setNome] = useState("")
+  const [senha, setSenha] = useState("")
   return(
-    <View style={estiloLogin.card}>
-      <View>
-        <Text style={estiloLogin.titulo}>{"FarmaSys "}</Text>
-        <Ionicons name="person-outline" size={24} color="red"/>
-        <TextInput placeholder="usuario" style={estiloLogin.input}></TextInput>
-        <Ionicons name="lock-closed" size={24} color="red"/>
-        <TextInput placeholder="senha" style={estiloLogin.input}></TextInput>
-          <View style={estiloLogin.botao}>
-            <Button title="confirmar" sytle={estiloLogin.botao} onPress={()=>{
-              navigation.navigate("Dashboard")
-            }}></Button>
-            <Button title="cadastre-se" sytle={estiloLogin.botao} onPress={()=>{navigation.navigate('Cadastro')}}></Button>
-          </View>
-      </View>
+    <View style={estiloLogin.container}>
+  <View style={estiloLogin.card}>
+    <Text style={estiloLogin.titulo}>FarmaSys</Text>
+
+    <View style={estiloLogin.inputContainer}>
+      <Ionicons name="person-outline" size={22} color="#2D9CDB" />
+      <TextInput placeholder="Usuário" value={nome} style={estiloLogin.input} onChangeText={(texto)=>{
+        setNome(texto)
+      }}/>
     </View>
+
+    <View style={estiloLogin.inputContainer}>
+      <Ionicons name="lock-closed-outline" size={22} color="#2D9CDB" />
+      <TextInput placeholder="Senha" secureTextEntry value={senha} style={estiloLogin.input} onChangeText={(texto)=>{
+        setSenha(texto)
+      }}/>
+    </View>
+
+    <TouchableOpacity style={estiloLogin.botao}onPress={()=>{validarLogin(nome,senha, {navigation})}} activeOpacity={0.7}>
+      <Text style={estiloLogin.textoBotao}>Entrar</Text>
+    </TouchableOpacity>
+
+    <Text style={estiloLogin.link} onPress={()=>{
+      navigation.navigate("Cadastro")
+    }}>
+      Criar conta
+    </Text>
+  </View>
+</View>
   )
 }
 
-async function salvarUsuario(objetoUsuario){
-  const perfil = { 
+async function validarLogin(usuario,senha, {navigation}){
+  try {
+      let nomeUsu = await buscarEspecifico(usuario,senha)
+      if (nomeUsu && nomeUsu.length > 0 && nomeUsu[0].nome.trim() === usuario.trim()){
+         navigation.navigate("Dashboard", {
+           nome: nomeUsu[0].nome,
+           senha: nomeUsu[0].senha,
+           idade: nomeUsu[0].idade,
+           contato: nomeUsu[0].contato,
+           saldo: nomeUsu[0].saldo,
+           identificador: nomeUsu[0].identificador
+         })
+     } else {
+         alert("Usuário não encontrado")
+      }
+   }catch (erro){
+      alert(erro)
+      console.log("ERRO:", erro)
+      alert(JSON.stringify(erro))
+   }
+}
+
+function TelaCadastroUsu({navigation}){
+  let dadosUsuario = {
+    nome: "",
+    senha: "",
+    contato: "",
+    idade: ""
   }
-}
 
-function limparDados(){
-}
-
-function telaCadastroUsu({navigation}){
-    const dadosUsuario = {
-      nome: "",
-      senha: "",
-      contato: "",
-      idade: ""
-    }
-  
   return(
-    <View>
-      <View style={estiloLogin.card}>
-      <View>
-        <Text style={estiloLogin.titulo}>{"Primeiro acesso "}</Text>
-        <Ionicons name="person-outline" size={24} color="red"/>
-        <TextInput onChange={limparDados()} value={dadosUsuario.nome}  placeholder="nome para login" style={estiloLogin.input}></TextInput>
-        <Ionicons name="lock-open-outline" size={24} color="red"/>
-        <TextInput name="senha" value={dadosUsuario.senha} placeholder="senha para login" style={estiloLogin.input}></TextInput>
-        <Ionicons name="call-outline" size={24} color="red"/>
-        <TextInput name="telefone" value={dadosUsuario.contato} placeholder="+55 DDD" inputMode="numeric" style={estiloLogin.input}></TextInput>
-        <Ionicons name="home-outline" size={24} color="red"/>
-        <TextInput name="idade" value={dadosUsuario.idade} placeholder="idade" inputMode="numeric" style={estiloLogin.input}></TextInput>
-          <View style={estiloLogin.botao}>
-            <Button title="confirmar" sytle={estiloLogin.botao} onPress={salvarUsuario()}></Button>
-            <Button title="apagar tudo" sytle={estiloLogin.botao} onPress={limparDados()}></Button>
-            <Button title="voltar" sytle={estiloLogin.botao} onPress={()=>{navigation.goBack()}}></Button>
-          </View>
-      </View>
+    <ScrollView contentContainerStyle={estiloLogin.container}>
+    <View style={estiloLogin.card}>
+    <Text style={estiloLogin.titulo}>Primeiro acesso</Text>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="person-outline" size={22} color="#2D9CDB" />
+      <TextInput placeholder="Nome para login"
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.nome = texto }}
+      />
     </View>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="lock-closed-outline" size={22} color="#2D9CDB" />
+      <TextInput
+        placeholder="Senha"
+        secureTextEntry
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.senha = texto }}
+      />
     </View>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="call-outline" size={22} color="#2D9CDB" />
+      <TextInput
+        placeholder="+55 DDD"
+        keyboardType="phone-pad"
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.contato = texto }}
+      />
+    </View>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="calendar-outline" size={22} color="#2D9CDB" />
+      <TextInput
+        placeholder="Idade"
+        keyboardType="numeric"
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.idade = texto }}
+      />
+    </View>
+
+    <TouchableOpacity
+      style={estiloCadastro.botao}
+      onPress={() => {
+        try{
+          if(dadosUsuario.nome!=""&&dadosUsuario.contato!=""&&dadosUsuario.idade!=""&&dadosUsuario.senha!=""){
+            salvarUsuario(dadosUsuario)
+          }
+          else{
+            alert("digite credenciais válidas")
+          }
+        }
+        catch(error){
+          alert(error)
+        }
+      }}
+    >
+      <Text style={estiloLogin.textoBotao}>Confirmar</Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity style={estiloCadastro.botaoSecundario}>
+      <Text style={estiloLogin.textoBotao}>Apagar tudo</Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+      style={estiloCadastro.botaoVoltar}
+      onPress={() => navigation.goBack()}
+    >
+      <Text style={estiloLogin.textoBotao}>Voltar</Text>
+    </TouchableOpacity>
+  </View>
+</ScrollView>
   )
 }
 
@@ -73,71 +158,125 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator>
         <Stack.Screen name="Principal" component={TelaLogin} options={{ title: 'Login' }} ></Stack.Screen>
-        <Stack.Screen name="Cadastro" component={telaCadastroUsu} options={{ title: 'Cadastramento' }} ></Stack.Screen>
-        <Stack.Screen name="Dashboard" component={Dashboard} options={{ title: 'Dashboard' }} ></Stack.Screen>
+        <Stack.Screen name="Cadastro" component={TelaCadastroUsu} options={{ title: 'Cadastramento' }} ></Stack.Screen>
+        <Stack.Screen name="Dashboard" component={Dashboard} options={{ headerShown: false }}></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
 
+const estiloCadastro = StyleSheet.create({
+  inputContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  borderWidth: 1,
+  borderColor: '#DDE5ED',
+  borderRadius: 14,
+  paddingHorizontal: 12,
+  marginBottom: 15,
+  backgroundColor: '#FAFAFA',
+},
+
+input: {
+  flex: 1,
+  paddingVertical: 14,
+  fontSize: 16,
+  marginLeft: 10,
+},
+
+botao: {
+  backgroundColor: '#2D9CDB',
+  height: 50,
+  borderRadius: 14,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: 10,
+},
+
+botaoSecundario: {
+  backgroundColor: '#27AE60',
+  height: 50,
+  borderRadius: 14,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: 10,
+},
+
+botaoVoltar: {
+  backgroundColor: '#95A5A6',
+  height: 50,
+  borderRadius: 14,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: 10,
+},
+
+})
 
 const estiloLogin = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F4F8FB',
-    padding: 20
-  },
-
-  titulo: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: 'red',
-    textAlign: 'center',
-    marginBottom: 20
-  },
-
-  subtitulo: {
-    fontSize: 18,
-    color: 'red',
-    textAlign: 'center',
-    marginBottom: 15
-  },
-
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'red',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 15,
-    fontSize: 16
-  },
-
-  botao: {
-    display:'flex',
-    justifyContent:'space-between',
-    flexDirection:'row',
-    padding: 15,
-    borderRadius: 12,
-    alignItems: 'center'
-  },
-
-  textoBotao: {
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: 'bold'
+    justifyContent: 'center',
+    paddingHorizontal: 20,
   },
 
   card: {
     backgroundColor: '#FFF',
-    padding: 15,
-    borderRadius: 15,
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+
+  titulo: {
+    fontSize: 28,
+    fontWeight: '700',
+    textAlign: 'center',
+    color: '#2D9CDB',
+    marginBottom: 25,
+  },
+
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor:'red',
-    marginTop: 20,
-    shadowOpacity: 0.1,
-    shadowRadius: 8
+    borderColor: '#DDE5ED',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    marginBottom: 16,
+    backgroundColor: '#FAFAFA',
+  },
+
+  input: {
+    flex: 1,
+    paddingVertical: 14,
+    fontSize: 16,
+    marginLeft: 8,
+  },
+
+  botao: {
+    backgroundColor: '#2D9CDB',
+    height: 52,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  textoBotao: {
+    color: '#FFF',
+    fontSize: 17,
+    fontWeight: '600',
+  },
+
+  link: {
+    marginTop: 15,
+    textAlign: 'center',
+    color: '#27AE60',
+    fontWeight: '600',
   }
 });
-
 
