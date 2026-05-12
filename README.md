@@ -63,8 +63,8 @@ Foi requerido no desenvolvimento o cumprimento dos seguintes itens:
 # imagens
 
 ![Screenshot](demonstracoes/imagem1.jpeg)
-![Screenshot](demonstracoes/imagem2.jpeg)
-![Screenshot](demonstracoes/imagem3.jpeg)
+![Screenshot](demonstracoes/imagem2.png)
+![Screenshot](demonstracoes/imagem3.jpg)
 
 <a>link para o video de demonstração</a>
 
