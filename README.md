@@ -66,10 +66,9 @@ Foi requerido no desenvolvimento o cumprimento dos seguintes itens:
 ![Screenshot](demonstracoes/imagem2.png)
 ![Screenshot](demonstracoes/imagem3.jpg)
 
-<a>link para o video de demonstração</a>
+<a href="https://www.youtube.com/watch?v=mxD23oAJISQ">link para o video de demonstração</a>
 
 ---
-uma pequena menção para minha futura esposa
 
 # aprendizados
 
