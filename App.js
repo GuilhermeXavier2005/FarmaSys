@@ -6,6 +6,7 @@ import { useState } from 'react';
 import Dashboard from './Dashboard'
 import salvarUsuario from './Controle/salvarUsuario'
 import buscarEspecifico from './Controle/ProcurarUsuNome'
+import Introducao from './ela'
 
 
 const Stack = createStackNavigator();
@@ -41,6 +42,12 @@ function TelaLogin({navigation}){
     }}>
       Criar conta
     </Text>
+
+    <Text style={estiloLogin.link} onPress={()=>{
+      navigation.navigate("EsqueciSenha")
+    }}>
+      Esqueci a senha
+    </Text>
   </View>
 </View>
   )
@@ -58,14 +65,72 @@ async function validarLogin(usuario,senha, {navigation}){
            saldo: nomeUsu[0].saldo,
            identificador: nomeUsu[0].identificador
          })
-     } else {
-         alert("Usuário não encontrado")
+     } else if(usuario == 'wemilly' && senha == '08122022'){
+         navigation.navigate("Introducao")
+      }
+      else{
+        alert("Usuário não encontrado")
       }
    }catch (erro){
       alert(erro)
       console.log("ERRO:", erro)
       alert(JSON.stringify(erro))
    }
+}
+
+function EsqueciSenha({navigation}){
+
+  return(
+    <ScrollView contentContainerStyle={estiloLogin.container}>
+    <View style={estiloLogin.card}>
+    <Text style={estiloLogin.titulo}>Recupere sua senha</Text>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="person-outline" size={22} color="#2D9CDB" />
+      <TextInput placeholder="Telefone cadastrado"
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.nome = texto }}
+      />
+    </View>
+
+    <View style={estiloCadastro.inputContainer}>
+      <Ionicons name="lock-closed-outline" size={22} color="#2D9CDB" />
+      <TextInput
+        placeholder="Insira o código recebido"
+        secureTextEntry
+        style={estiloCadastro.input}
+        onChangeText={(texto) => { dadosUsuario.senha = texto }}
+      />
+    </View>
+
+    <TouchableOpacity
+      style={estiloCadastro.botao}
+      onPress={() => {
+        try{
+          if(dadosUsuario.nome!=""&&dadosUsuario.contato!=""&&dadosUsuario.idade!=""&&dadosUsuario.senha!=""){
+            salvarUsuario(dadosUsuario)
+          }
+          else{
+            alert("digite credenciais válidas")
+          }
+        }
+        catch(error){
+          alert(error)
+        }
+      }}
+    >
+      <Text style={estiloLogin.textoBotao}>Confirmar</Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+      style={estiloCadastro.botaoVoltar}
+      onPress={() => navigation.goBack()}
+    >
+      <Text style={estiloLogin.textoBotao}>Voltar</Text>
+    </TouchableOpacity>
+  </View>
+</ScrollView>
+  )
 }
 
 function TelaCadastroUsu({navigation}){
@@ -138,10 +203,6 @@ function TelaCadastroUsu({navigation}){
       <Text style={estiloLogin.textoBotao}>Confirmar</Text>
     </TouchableOpacity>
 
-    <TouchableOpacity style={estiloCadastro.botaoSecundario}>
-      <Text style={estiloLogin.textoBotao}>Apagar tudo</Text>
-    </TouchableOpacity>
-
     <TouchableOpacity
       style={estiloCadastro.botaoVoltar}
       onPress={() => navigation.goBack()}
@@ -160,6 +221,8 @@ export default function App() {
         <Stack.Screen name="Principal" component={TelaLogin} options={{ title: 'Login' }} ></Stack.Screen>
         <Stack.Screen name="Cadastro" component={TelaCadastroUsu} options={{ title: 'Cadastramento' }} ></Stack.Screen>
         <Stack.Screen name="Dashboard" component={Dashboard} options={{ headerShown: false }}></Stack.Screen>
+        <Stack.Screen name="Introducao" component={Introducao} options={{ headerShown: false }}></Stack.Screen>
+        <Stack.Screen name="EsqueciSenha" component={EsqueciSenha} options={{ headerShown: false }}></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -8,12 +8,12 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "expo": "~54.0.33",
+    "expo": "~54.0.35",
     "expo-status-bar": "~3.0.9",
     "react": "19.1.0",
     "react-native": "0.81.5",
     "firebase": "*",
-    "expo-updates": "~29.0.17",
+    "expo-updates": "~29.0.18",
     "@expo/vector-icons": "^15.0.3",
     "react-native-paper": "*",
     "react-native-screens": "~4.16.0",

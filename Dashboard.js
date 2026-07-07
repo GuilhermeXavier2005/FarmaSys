@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { createStackNavigator } from '@react-navigation/stack';
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import { RadioButton } from 'react-native-paper';
 var estiloTela = "claro"
 import Atualizar from './Controle/AtualizarSaldo'
@@ -12,6 +12,8 @@ import buscarEspecificoCarrinho from './Controle/procurarCarrinho'
 import removerProduto from './Controle/removerProduto'
 import { estilos, styles, styles2 } from './Visual/Estilo';
 import pagamento from './Controle/pagamento'
+import buscarEspecifico from './Controle/ProcurarUsuNome'
+import AtualizarDados from './Controle/AtualizarDados'
 
 const Stack = createStackNavigator();
 function RotasPilhas({route}){
@@ -293,7 +295,15 @@ function Carrinho({route}){
 
 function Saldos({route}){
   const [modalVisivel, setModalVisivel] = React.useState(false)
+  const [saldo, setSaldo] = React.useState("")
   const [valor, setValor] = React.useState("")
+    useEffect(() => {
+        async function carregar(){
+            const dados = await buscarEspecifico(route.params.nome, route.params.senha);
+            setSaldo(dados[0].saldo);
+        }
+        carregar();
+    }, []);
   return(
     <ScrollView style={{backgroundColor:estilos[estiloTela].fundo, color: estilos[estiloTela].texto}}>
       <View style={styles2.container,[{backgroundColor:estilos[estiloTela].fundo, color: estilos[estiloTela].texto, justifyContent:'center', alignItems:'center'}]}>
@@ -306,39 +316,38 @@ function Saldos({route}){
             <Ionicons name="cash-outline" size={32} color="#FFFFFF"/>
             <Text style={styles.cardCashText}>Adicionar crédito</Text>
             </TouchableOpacity>
-            <Text style={[styles.cardTexto, { color: estilos[estiloTela].texto}]}>seu saldo atual R$: {parseFloat(route.params.saldo)}</Text>
+            <Text style={[styles.cardTexto, { color: estilos[estiloTela].texto}]}>seu saldo atual R$: {parseFloat(saldo).toFixed(2)}</Text>
         </View>
       </View>
 
       <Modal visible={modalVisivel} transparent={true} animationType="fade">
-  <View style={styles.overlay}>
-    <View style={styles.modal}>
-      <Text style={styles.titulo}>Adicionar saldo</Text>
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
+            <Text style={styles.titulo}>Adicionar saldo</Text>
 
-      <TextInput placeholder="Digite o valor" keyboardType="numeric" value={valor} onChangeText={setValor} style={styles.input}/>
+            <TextInput placeholder="Digite o valor" keyboardType="numeric" onChangeText={(key)=>{setValor(key)}} value={valor} style={styles.input}/>
 
-      <TouchableOpacity style={styles.botao} onPress={() => {
-          const numero = parseFloat(valor)
-          if(!isNaN(numero) && numero > 0){
-            Atualizar(route.params.nome, route.params.senha, route.params.id, numero)
-            setModalVisivel(false)
-            setValor("")
-          }else{
-            alert("Digite um valor válido")
-          }
-        }}
-      >
-        <Text style={styles.cardCashText}>Confirmar</Text>
-      </TouchableOpacity>
-      
-      <TouchableOpacity style={styles.botao} onPress={() => setModalVisivel(false)}>
-        <Text style={styles.cardCashText}>Fechar</Text>
-      </TouchableOpacity>
-    </View>
+            <TouchableOpacity style={styles.botao} onPress={() => {
+              const numero = parseFloat(valor)
+              if(!isNaN(numero) && numero > 0){
+                Atualizar(route.params.nome, route.params.senha, route.params.id, numero)
+                setModalVisivel(false)
+                setSaldo("")
+              }else{
+                alert("Digite um valor válido")
+              }
+            }}>
+              <Text style={styles.cardCashText}>Confirmar</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.botao} onPress={() => setModalVisivel(false)}>
+              <Text style={styles.cardCashText}>Fechar</Text>
+            </TouchableOpacity>
+          </View>
 
-  </View>
+        </View>
 
-</Modal>
+      </Modal>
     </ScrollView>
   )
 }
@@ -451,60 +460,108 @@ function Visual() {
 }
 
 function MeusDados({route, navigation}){
-  
-  return(
-     <ScrollView style={styles2.container, {backgroundColor:estilos[estiloTela].fundo, color: estilos[estiloTela].texto, flex:1}}>
-      
-      <Text style={{color: estilos[estiloTela].texto},styles.titulo}>Seus Dados</Text>
+  const [modalVisivel, setModalVisivel] = React.useState(false)
+  const [usuario, setUsuario] = React.useState();
+  const [novoDado, setNovoDado] = React.useState();
+  const [opcao, setOpcao] = useState("");
 
-      <View style={styles2.card}>
+    useEffect(() => {
+        async function carregar(){
+            const dados = await buscarEspecifico(route.params.nome, route.params.senha);
+            setUsuario(dados[0]);
+        }
+        carregar();
+    }, []);
+    try{
+    if(usuario){
+        return(
+        <ScrollView style={styles2.container, {backgroundColor:estilos[estiloTela].fundo, color: estilos[estiloTela].texto, flex:1}}>
+          
+          <Text style={{color: estilos[estiloTela].texto},styles.titulo}>Seus Dados</Text>
 
-        <View style={styles2.item}>
-          <Ionicons name="person-outline" size={22} color="#2D9CDB" />
-          <Text style={styles2.label}>Nome</Text>
-          <Text style={styles2.valor}>{route.params.nome}</Text>
-        </View>
+          <View style={styles2.card}>
 
-        <View style={styles2.item}>
-          <Ionicons name="lock-closed-outline" size={22} color="#2D9CDB" />
-          <Text style={styles2.label}>Senha</Text>
-          <Text style={styles2.valor}>{route.params.senha}</Text>{/*configure uma função de exibir senha depois*/}
-        </View>
+            <View style={styles2.item}>
+              <Ionicons name="person-outline" size={22} color="#2D9CDB" />
+              <Text style={styles2.label}>Nome</Text>
+              <Text style={styles2.valor}>{usuario.nome}</Text>
+            </View>
 
-        <View style={styles2.item}>
-          <Ionicons name="call-outline" size={22} color="#2D9CDB" />
-          <Text style={styles2.label}>Contato</Text>
-          <Text style={styles2.valor}>{route.params.contato}</Text>
-        </View>
+            <View style={styles2.item}>
+              <Ionicons name="lock-closed-outline" size={22} color="#2D9CDB" />
+              <Text style={styles2.label}>Senha</Text>
+              <Text style={styles2.valor}>{usuario.senha}</Text>{/*configure uma função de exibir senha depois*/}
+            </View>
 
-        <View style={styles2.item}>
-          <Ionicons name="calendar-outline" size={22} color="#2D9CDB" />
-          <Text style={styles2.label}>Idade</Text>
-          <Text style={styles2.valor}>{route.params.idade}</Text>{/*configure uma data depois*/}
-        </View>
+            <View style={styles2.item}>
+              <Ionicons name="call-outline" size={22} color="#2D9CDB" />
+              <Text style={styles2.label}>Contato</Text>
+              <Text style={styles2.valor}>{usuario.contato}</Text>
+            </View>
 
-        <View style={styles2.item}>
-          <Ionicons name="cash-outline" size={22} color="#2D9CDB" />
-          <Text style={styles2.label}>Saldo R$</Text>
-          <Text style={styles2.valor}>{route.params.saldo}</Text>{/*configure uma data depois*/}
-        </View>
+            <View style={styles2.item}>
+              <Ionicons name="calendar-outline" size={22} color="#2D9CDB" />
+              <Text style={styles2.label}>Idade</Text>
+              <Text style={styles2.valor}>{usuario.idade}</Text>{/*configure uma data depois*/}
+            </View>
 
-        <TouchableOpacity style={styles.cardCash} onPress={()=>{
-          navigation.reset({
-          index: 0,
-          routes: [{ name: 'Principal' }],
-        });
-        }}>
-          <Text style={{color:'#FFFFFF'},styles.cardCashText}>Atualizar dados e relogar</Text>
-        </TouchableOpacity>
-      </View>
+            <View style={styles2.item}>
+              <Ionicons name="cash-outline" size={22} color="#2D9CDB" />
+              <Text style={styles2.label}>Saldo R$</Text>
+              <Text style={styles2.valor}>{usuario.saldo.toFixed(2)}</Text>{/*configure uma data depois*/}
+            </View>
 
-    </ScrollView>
-  )
+            <TouchableOpacity style={styles.cardCash} onPress={()=>{
+              setModalVisivel(true)
+            }}>
+              <Text style={{color:'#FFFFFF'},styles.cardCashText}>Atualizar meus dados</Text>
+            </TouchableOpacity>
+          </View>
+
+          <Modal visible={modalVisivel} transparent={true} animationType="fade">
+            <View style={styles.overlay}>
+              <View style={styles.modal}>
+                <Text style={styles.titulo}>Atualizar dados</Text>
+
+                <View>
+                  <RadioButton.Group onValueChange={(value) => setOpcao(value)} value={opcao}>
+                    <RadioButton.Item label="Nome" value={1}/>
+                    <RadioButton.Item label="Contato" value={2} />
+                    <RadioButton.Item label="Idade" value={3} />
+                  </RadioButton.Group>
+                </View>
+
+                <TextInput placeholder="Digite o novo dado atualizado" onChangeText={(valor)=>{
+                  setNovoDado(valor)
+                }} value={novoDado} style={styles.input}/>
+
+                <TouchableOpacity style={styles.botao} onPress={()=>{
+                  AtualizarDados(usuario.nome, novoDado, opcao, navigation)
+                  setNovoDado("")
+                }}>
+                  <Text style={styles.cardCashText}>Atualizar</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity style={styles.botao} onPress={() => setModalVisivel(false)}>
+                  <Text style={styles.cardCashText}>Fechar</Text>
+                </TouchableOpacity>
+                <Text style={{textAlign:'center'}}><strong>Para atualizar a senha use o esqueci a senha</strong></Text>
+              </View>
+
+            </View>
+
+          </Modal>
+
+        </ScrollView>
+      )
+    }}catch(error){
+      alert(error)
+    }
+    
 }
 
 const Drawer = createDrawerNavigator();
-export default function Dashboard({route}) {
+export default function Dashboard({route, navigation}) {
   return (
     <Drawer.Navigator initialRouteName="Home">
     <Drawer.Screen
@@ -524,13 +581,15 @@ export default function Dashboard({route}) {
       identificador: route.params.identificador}}
   />
     <Drawer.Screen name="Meus dados"   component={MeusDados} initialParams={{
-      nome: route.params.nome,
-      senha: route.params.senha,
-      idade: route.params.idade,
-      contato: route.params.contato,
-      saldo: route.params.saldo,
-      id: route.params.identificador}}/>
+          nome: route.params.nome,
+          senha: route.params.senha
+          }} />
     <Drawer.Screen name="Estilo"   component={Visual}/>
+    <Drawer.Screen name="Sair"   component={()=>{
+      navigation.reset({
+              index: 0,
+              routes: [{ name: 'Principal' }],});
+    }}/>
     </Drawer.Navigator>
   );
 }

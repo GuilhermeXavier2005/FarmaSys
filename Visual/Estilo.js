@@ -150,7 +150,7 @@ export const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#27AE60',
     borderRadius: 20,
-    padding: 15,
+    padding: 10,
     alignItems: 'center',
     marginBottom: 15,
     shadowColor: '#000',
