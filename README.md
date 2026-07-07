@@ -9,6 +9,7 @@
 <a href="#aprendizados">o que foi compreendido?🧠</a>
 <a href="#imagens">imagens do projeto📸</a>
 <a href="#futuro">o que melhorar?📝</a>
+<a href="#atualizacoes">o que há de novo?💡</a>
 </p>
 
 O FARMASYS é uma plataforma digital integrada desenvolvida para modernizar o acesso de farmácias. O projeto de desenvolvimento da FARMASYS contempla a digitalização e o acesso universal de medicamentos e visa atender intuitivamente as necessidades de medicinais e a desburocratização de procedimentos de comercialização. É concebido em um âmbito digital do EXPO.dev a interface front-end até as DML do firebase - ainda assim utiliza-se bem mais o armazenamento local para algumas imagens - e permite interatividade do usuário e produto.
@@ -84,3 +85,8 @@ Esse projeto ajudou no entendimento de:
 # futuro
 
       É esperado os aprendizados adquiridos e concebidos no projeto uma contribuição maior em projetos mais complexos,integrações em projetos empresariais, participações em sistemas já estruturados e capacidade de operar em manutenção, inovação e adequação nos ambitos de REACT e desenvolvimento de aplicativos móveis.
+# atualizacoes
+
+- Funções para atualizar nome, idade e contato do usuário
+- Não é mais necessário relogar para atualizar saldo novo
+- Opção de sair da aplicação sem alterar nenhum campo de dados de usuário
